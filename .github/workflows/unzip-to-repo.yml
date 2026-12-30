@@ -1,0 +1,38 @@
+name: Ekstrak ZIP ke Repository
+
+on:
+  workflow_dispatch: # Agar hanya jalan saat kamu klik manual
+
+permissions:
+  contents: write # Izin agar GitHub boleh menyimpan file hasil ekstrak ke repo
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ekstrak AplikasiGambar.zip
+        run: |
+          if [ -f "AplikasiGambar.zip" ]; then
+            unzip -o AplikasiGambar.zip
+            # Jika setelah diekstrak isinya terbungkus folder AplikasiGambar/, pindahkan ke halaman utama
+            if [ -d "AplikasiGambar" ]; then
+              cp -rn AplikasiGambar/* .
+              rm -rf AplikasiGambar
+            fi
+            # Hapus file zip agar repo bersih & rapi (opsional, bisa dihapus baris ini jika zip mau disimpan)
+            rm -f AplikasiGambar.zip
+          else
+            echo "File AplikasiGambar.zip tidak ditemukan!"
+            exit 1
+          fi
+
+      - name: Simpan hasil ekstrak ke GitHub
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git add .
+          git commit -m "Ekstrak otomatis isi AplikasiGambar.zip ke repository" || echo "Tidak ada perubahan baru"
+          git push
