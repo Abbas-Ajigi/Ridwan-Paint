@@ -9,17 +9,33 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ekstrak proyek ZIP (jika masih berupa zip)
+        run: |
+          if [ -f "AplikasiGambar.zip" ]; then
+            unzip -o AplikasiGambar.zip
+            if [ -d "AplikasiGambar" ]; then
+              cp -rn AplikasiGambar/* .
+            fi
+          fi
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
           cache: gradle
+
       - name: Beri izin eksekusi gradlew
         run: chmod +x gradlew
+
       - name: Build APK debug
         run: ./gradlew assembleDebug --no-daemon --stacktrace
-      - uses: actions/upload-artifact@v6
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: aplikasi-gambar-debug
           path: app/build/outputs/apk/debug/app-debug.apk
